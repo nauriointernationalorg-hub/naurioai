@@ -15,7 +15,7 @@
 <script src="/config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const supabase = window.supabase.createClient(window.NAURIO_CONFIG.supabaseUrl, window.NAURIO_CONFIG.supabasePublishableKey);
+const supabaseClient = window.supabase.createClient(window.NAURIO_CONFIG.supabaseUrl, window.NAURIO_CONFIG.supabasePublishableKey);
 let signup = false;
 $('switch').onclick = () => {
   signup = !signup;
@@ -33,8 +33,8 @@ $('form').onsubmit = async e => {
   const password = $('password').value;
   try {
     const result = signup
-      ? await supabase.auth.signUp({ email, password })
-      : await supabase.auth.signInWithPassword({ email, password });
+      ? await supabaseClient.auth.signUp({ email, password })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (signup && !result.data.session) {
       $('error').textContent = 'Account created. Check your email to confirm your address, then log in.';
