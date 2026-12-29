@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in to NaurioAI</title><link rel="stylesheet" href="/style.css"></head><body>
+<main>
+<img class="logo" src="/logo.png" alt="Naurio logo">
+<h1>NaurioAI</h1>
+<p id="intro">Log in to chat and create images.</p>
+<form id="form">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+<p id="error" role="alert"></p>
+<button class="primary" id="go">Log in</button>
+</form>
+<button id="switch" type="button">Create an account</button>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const supabase = window.supabase.createClient(window.NAURIO_CONFIG.supabaseUrl, window.NAURIO_CONFIG.supabasePublishableKey);
+let signup = false;
+$('switch').onclick = () => {
+  signup = !signup;
+  $('go').textContent = signup ? 'Create account' : 'Log in';
+  $('switch').textContent = signup ? 'I already have an account' : 'Create an account';
+  $('intro').textContent = signup ? 'Create your account. Passwords need 8 or more characters.' : 'Log in to chat and create images.';
+  $('password').autocomplete = signup ? 'new-password' : 'current-password';
+  $('error').textContent = '';
+};
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('go').disabled = true;
+  $('error').textContent = '';
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  try {
+    const result = signup
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (signup && !result.data.session) {
+      $('error').textContent = 'Account created. Check your email to confirm your address, then log in.';
+      $('go').disabled = false;
+      return;
+    }
+    location.assign('/studio.html');
+  } catch (err) {
+    $('error').textContent = err.message || 'Authentication failed. Try again.';
+  }
+  $('go').disabled = false;
+};
+</script></body></html>

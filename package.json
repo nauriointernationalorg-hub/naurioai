@@ -1,0 +1,9 @@
+{
+  "name": "naurioai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NaurioAI - AI assistant platform",
+  "scripts": {"dev": "netlify dev"},
+  "dependencies": {"@supabase/supabase-js": "^2.57.0"},
+  "devDependencies": {"netlify-cli": "^23.1.0"}
+}
